@@ -249,7 +249,11 @@ keys on production hardware.
 
 Production Proxmox VMs must also use an `i6300esb` watchdog with action
 `reset`. This covers hangs that cannot reach the counted-boot emergency retry
-service. CarbideOS configures systemd to service it every 60 seconds.
+service. CarbideOS configures systemd to service it every 60 seconds. The same
+goes for libvirt, whose default `itco` watchdog has no driver in the image.
+
+Use virtio or standard video. The qxl driver is blocked because it hangs when no
+SPICE viewer is attached, so a qxl display only gets the basic boot console.
 
 ## Scope
 
