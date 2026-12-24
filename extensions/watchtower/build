@@ -18,6 +18,12 @@ bun_version=1.4.0
 bun_archive=bun-linux-x64-baseline.zip
 bun_sha256=184fb4595f0d401a217cf7c78c1bc430ba83314dab7a8b94805babbf7fa7097f
 bun_url="https://github.com/oven-sh/bun/releases/download/bun-v${bun_version}/${bun_archive}"
+# Cloudflare's headless WARP client. Debian's package rather than Fedora's,
+# as the binaries are the same and unpacking it needs only ar and tar.
+warp_version=2026.9.3927.0
+warp_package="cloudflare-mesh_${warp_version}_amd64.deb"
+warp_sha256=0f3a9699190d48df2e65825c24883ec533a503bbc1fe978c64dd33215b3069dd
+warp_url="https://pkg.cloudflareclient.com/pool/trixie/main/c/cloudflare-mesh/${warp_package}"
 
 case "$variant" in
     fleet)
@@ -55,7 +61,7 @@ if [ -n "${CARBIDEOS_ACE_RELEASE_PUBLIC_KEY:-}" ]; then
     printf 'Trusting ACE releases signed by %s\n' "$release_pub"
 fi
 
-for command in cargo curl gpg mkfs.erofs openssl sha256sum systemd-dissect systemd-repart unzip; do
+for command in ar cargo curl gpg mkfs.erofs openssl sha256sum systemd-dissect systemd-repart tar unzip; do
     command -v "$command" >/dev/null 2>&1 || {
         printf 'Missing required command: %s\n' "$command" >&2
         exit 1
@@ -105,6 +111,11 @@ curl -LfsS "$bun_url" -o "$work/$bun_archive"
 printf '%s  %s\n' "$bun_sha256" "$work/$bun_archive" | sha256sum -c -
 unzip -q "$work/$bun_archive" -d "$work/bun"
 
+curl -LfsS "$warp_url" -o "$work/$warp_package"
+printf '%s  %s\n' "$warp_sha256" "$work/$warp_package" | sha256sum -c -
+install -d "$work/warp"
+ar p "$work/$warp_package" data.tar.gz | tar -xz -C "$work/warp"
+
 root="$work/root"
 install -d \
     "$root/usr/bin" \
@@ -123,7 +134,10 @@ install -m 0644 "$watchtower_source/dist/watchtower-carbideos.service" \
     "$root/usr/lib/systemd/system/watchtower.service"
 install -m 0644 "$watchtower_source/dist/ace@.service" \
     "$root/usr/lib/systemd/system/ace@.service"
-for unit in ace-scratch.service ace-scratch@.service var-cache-private-ace.mount; do
+install -D -m 0755 -t "$root/usr/libexec/warp" \
+    "$work/warp/bin/warp-svc" "$work/warp/bin/warp-cli"
+for unit in ace-scratch.service ace-scratch@.service var-cache-private-ace.mount \
+    carbideos-warp.service; do
     install -m 0644 "$watchtower_source/dist/$unit" \
         "$root/usr/lib/systemd/system/$unit"
 done
