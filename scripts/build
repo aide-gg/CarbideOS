@@ -1,6 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 set -eu
+# Not the caller's: a private umask would end up in the image itself.
+umask 022
 
 cd "$(dirname "$0")/.."
 
