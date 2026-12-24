@@ -65,6 +65,7 @@ fn dispatch(request: &Value) -> Reply {
         "stage-extension" => exclusive(|| stage_extension(request)),
         "activate-extension" => exclusive(|| activate_extension(request)),
         "stage-base" => exclusive(|| stage_base(request)),
+        "reboot" => exclusive(reboot),
         "logs" => logs(request),
         other => Reply::failed(Failure::unsupported(other)),
     }
@@ -179,6 +180,13 @@ fn stage_base(request: &Value) -> Reply {
             .maybe("version", staged.version)
             .with("pending", staged.pending)
             .maybe("boot_entry", staged.boot_entry),
+        Err(failure) => Reply::failed(failure),
+    }
+}
+
+fn reboot() -> Reply {
+    match ops::reboot() {
+        Ok(version) => Reply::ok().maybe("version", version),
         Err(failure) => Reply::failed(failure),
     }
 }

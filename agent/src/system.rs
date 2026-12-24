@@ -718,6 +718,11 @@ pub fn update_pending() -> bool {
         .unwrap_or(false)
 }
 
+/// Queued rather than waited for, so the caller still gets a reply.
+pub fn reboot() -> io::Result<Finished> {
+    capture_mutating("/usr/bin/systemctl", &["--no-block", "reboot"])
+}
+
 /// Re-merge extensions. The drop-in sets EXTENSION_RELOAD_MANAGER, so units
 /// arriving from an extension become visible without a separate reload.
 pub fn sysext_refresh() -> io::Result<()> {

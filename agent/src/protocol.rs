@@ -19,6 +19,7 @@ pub const COMMANDS: &[&str] = &[
     "stage-extension",
     "activate-extension",
     "stage-base",
+    "reboot",
     "logs",
 ];
 

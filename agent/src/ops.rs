@@ -608,6 +608,40 @@ pub fn stage_base(version: Option<&str>) -> Result<StagedBase, Failure> {
     })
 }
 
+/// Restart into the staged base image, or the same one if nothing is staged.
+///
+/// Returns the version it will boot into when that is a staged one.
+pub fn reboot() -> Result<Option<String>, Failure> {
+    let pending = if system::update_pending() {
+        let pending = system::pending_base_version()
+            .map_err(|error| Failure::new(Code::Precondition, error).at(Stage::Checking))?
+            .ok_or_else(|| {
+                Failure::new(
+                    Code::Precondition,
+                    "an update is staged, but it has no counted boot entry",
+                )
+                .at(Stage::Checking)
+            })?;
+        verify_extensions_for(&pending)?;
+        Some(pending)
+    } else {
+        None
+    };
+
+    let finished = system::reboot().map_err(|error| {
+        Failure::new(Code::Failed, format!("could not run systemctl: {error}"))
+            .at(Stage::Activating)
+    })?;
+    if !finished.ok {
+        return Err(Failure::new(Code::Failed, "systemd refused to reboot")
+            .at(Stage::Activating)
+            .command(finished.command)
+            .exit_code(finished.code)
+            .stderr(finished.stderr));
+    }
+    Ok(pending)
+}
+
 fn verify_extensions_for(pending: &str) -> Result<(), Failure> {
     let Some(running) = state::os_version() else {
         return Err(Failure::new(

@@ -129,7 +129,7 @@ Present on failure when the agent got far enough to know.
 ```json
 {"ok": true, "protocol": 1, "agent_version": "0.2.0",
  "capabilities": ["update-status", "stage-extension", "activate-extension",
-                  "stage-base", "logs"],
+                  "stage-base", "reboot", "logs"],
  "components": ["chrome"],
  "base_version": "0.1.58"}
 ```
@@ -243,6 +243,25 @@ Refusal:
 
 `version` is optional; absent means "whatever the feed offers".
 
+### `reboot`
+
+Restart into the staged base image, or the running one if nothing is staged.
+Refuses with `precondition` if an installed extension has no image for the
+staged base, and with `busy` while another operation holds the lock.
+
+```json
+{"command": "reboot"}
+```
+
+```json
+{"ok": true, "protocol": 1, "version": "0.1.59"}
+```
+
+`version` is absent when nothing was staged. The reboot is queued, not waited
+for, so the reply arrives before the node goes down. An agent too old for this
+answers `unsupported`. `carbideos-ops reboot` is for operators only: it takes the
+lifecycle lock itself, which a sandboxed caller cannot write.
+
 ### `logs`
 
 Read the journal. The agent is unsandboxed and can; the caller usually cannot.
@@ -303,8 +322,6 @@ caller.
 - **No credential access.** An artifact behind a credential is fetched by the
   caller that holds it and handed over as a path.
 - **No job or fleet concepts.** The agent does not know AIde exists.
-- **No `reboot`.** `carbideos-ops reboot` already exists for operators and does
-  not need privilege the caller lacks.
 - **No streaming.** Cursors are sufficient and keep the framing trivial.
 
 ## Caller obligations
