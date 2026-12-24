@@ -101,7 +101,8 @@ make fleet-pipeline
 ```
 
 The fleet pipeline requests the production signing passphrase once through
-`systemd-ask-password` and clears it from its environment when complete.
+`systemd-ask-password` and clears it from its environment when complete. Set
+`CARBIDEOS_SIGNING_KEY_PASSPHRASE` to supply it without a prompt.
 
 Fleet artifacts are staged under `dist/fleet/` and
 `dist/update-feed/fleet/`. Publishing requires the separate `publish-fleet`

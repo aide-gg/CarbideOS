@@ -4,7 +4,8 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-passphrase=$(systemd-ask-password \
+passphrase=${CARBIDEOS_SIGNING_KEY_PASSPHRASE:-}
+[ -n "$passphrase" ] || passphrase=$(systemd-ask-password \
     'CarbideOS production signing passphrase:')
 if [ -z "$passphrase" ]; then
     printf '%s\n' 'The production signing passphrase cannot be empty.' >&2
