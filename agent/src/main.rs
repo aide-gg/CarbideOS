@@ -336,6 +336,11 @@ fn recover(state: &mut State, name: &str, reason: &str) -> Result<(), String> {
         }
     };
 
+    // As in activation: it may have come back on the image being replaced.
+    if let Err(error) = system::stop_unit(&ruleset.unit) {
+        eprintln!("{name}: could not stop {} again: {error}", ruleset.unit);
+    }
+
     if let Err(error) = healthy_now(&ruleset) {
         let message = format!("{reason}; known-good {version} also failed: {error}");
         return terminal(state, name, message);
@@ -806,6 +811,9 @@ pub fn activate_extension(
             )
         })?;
         unit = Some(ruleset.unit.clone());
+        // An upheld unit comes back as soon as it is stopped, so what runs now
+        // may have started from the outgoing image.
+        system::stop_unit(&ruleset.unit).map_err(|error| (error.to_string(), Stage::Activating))?;
         state.entry(name).phase = Phase::Starting;
         state.store().map_err(|error| {
             (
