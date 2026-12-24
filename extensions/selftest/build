@@ -16,6 +16,7 @@
 #   ./extensions/selftest/build soak-fail 4
 #   ./extensions/selftest/build no-ruleset 5
 #   ./extensions/selftest/build missing-unit 6
+#   ./extensions/selftest/build healthy   7
 #
 # "healthy" comes up and stays up. "broken" fails to start, which is what the
 # agent has to notice and undo.
@@ -63,7 +64,7 @@ case "$behaviour" in
     healthy|no-ruleset|missing-unit)
         service_type=oneshot
         remain_after_exit=yes
-        start_command=/usr/bin/true
+        start_command=/usr/libexec/carbide-selftest-run
         ;;
     broken)
         service_type=oneshot
@@ -99,6 +100,14 @@ ExecStart=$start_command
 [Install]
 UpheldBy=multi-user.target
 EOF
+
+# States which image the unit really started from, which the agent's own record
+# cannot be trusted to say.
+cat >"$root/usr/libexec/carbide-selftest-run" <<EOF
+#!/bin/sh
+printf '%s\n' '$revision' >/run/carbide-selftest-revision
+EOF
+chmod 0755 "$root/usr/libexec/carbide-selftest-run"
 
 # Reads a marker under /var so the probe can be made to fail at runtime without
 # rebuilding, which is how "started but not actually working" gets tested. The

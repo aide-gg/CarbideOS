@@ -262,6 +262,7 @@ behaviours.
 ./extensions/selftest/build hanging 3
 ./extensions/selftest/build soak-fail 4
 ./extensions/selftest/build no-ruleset 5
+./extensions/selftest/build healthy 7
 ```
 
 Proving recovery with the real payload would require working fleet credentials
