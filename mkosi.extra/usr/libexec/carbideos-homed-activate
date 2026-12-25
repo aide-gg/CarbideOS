@@ -16,13 +16,12 @@ fi
 
 admin_group=$(cat /usr/lib/carbideos/admin-group)
 if ! homectl inspect ace-mgmt >/dev/null 2>&1; then
-    key=$(cat /usr/lib/carbideos/authorized_keys/ace-mgmt)
     NEWPASSWORD=$password homectl create ace-mgmt \
         --storage=subvolume \
         --shell=/bin/bash \
         --member-of="$admin_group" \
         --password-change-now=no \
-        --ssh-authorized-keys="$key" \
+        --ssh-authorized-keys=@/usr/lib/carbideos/authorized_keys/ace-mgmt \
         -P
 fi
 

@@ -232,6 +232,11 @@ install -d -m 0755 "$extra/usr/lib/carbideos/authorized_keys"
 if [ "$variant" != playground ]; then
     install -m 0644 keys/admin/ace-mgmt.pub \
         "$extra/usr/lib/carbideos/authorized_keys/ace-mgmt"
+    # Drydock enrolls nodes with a key of its own, once it has one.
+    if [ -s keys/admin/drydock.pub ]; then
+        cat keys/admin/drydock.pub \
+            >>"$extra/usr/lib/carbideos/authorized_keys/ace-mgmt"
+    fi
 fi
 # A comma separated list, because development images keep wheel for a human
 # while also joining carbide-operator, so the command broker behaves exactly as
